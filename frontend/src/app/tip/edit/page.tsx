@@ -65,6 +65,24 @@ export default function EditPage() {
   // Role mappings
   const [roleMappings, setRoleMappings] = useState<RoleMapping[]>([]);
 
+  // タブ / Back・Next 固定ヘッダーの高さ（カード内 Edit 行の sticky top 用）
+  const stickyHeaderRef = useRef<HTMLDivElement>(null);
+  const [stickyHeaderHeight, setStickyHeaderHeight] = useState(0);
+
+  useEffect(() => {
+    const el = stickyHeaderRef.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      setStickyHeaderHeight(el.getBoundingClientRect().height);
+    };
+
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   // ページマウント時にisNavigatingをリセット
   useEffect(() => {
     setIsNavigating(false);
@@ -436,7 +454,10 @@ export default function EditPage() {
     <div className="p-8">
       <div className="w-full relative">
         {/* 固定ヘッダーエリア */}
-        <div className="sticky top-0 z-10 bg-gray-50 -mx-8 px-8 py-4 mb-6">
+        <div
+          ref={stickyHeaderRef}
+          className="sticky top-0 z-10 bg-gray-50 -mx-8 px-8 py-4 mb-6"
+        >
           {/* タブボタン */}
           <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-4 w-fit">
             <button
@@ -543,8 +564,11 @@ export default function EditPage() {
           {/* Working Hours CSV タブのコンテンツ */}
         {activeTab === "workingHours" && (
           <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-            {/* Edit/Save/Cancelボタン */}
-            <div className="flex justify-end gap-2 mb-4">
+            {/* Edit/Save/Cancelボタン（カード内で sticky） */}
+            <div
+              className="sticky z-[5] -mx-6 -mt-6 mb-2 flex justify-end gap-2 bg-white px-6 pt-3 pb-2"
+              style={{ top: stickyHeaderHeight }}
+            >
               {isEditingWorkingHours ? (
                 <>
                   <button
@@ -597,8 +621,11 @@ export default function EditPage() {
         {/* Tip CSV タブのコンテンツ */}
         {activeTab === "tip" && (
           <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-            {/* Edit/Save/Cancelボタン */}
-            <div className="flex justify-end gap-2 mb-4">
+            {/* Edit/Save/Cancelボタン（カード内で sticky） */}
+            <div
+              className="sticky z-[5] -mx-6 -mt-6 mb-2 flex justify-end gap-2 bg-white px-6 pt-3 pb-2"
+              style={{ top: stickyHeaderHeight }}
+            >
               {isEditingTips ? (
                 <>
                   <button
@@ -630,7 +657,7 @@ export default function EditPage() {
               <p className="text-sm text-red-600">Error: {error}</p>
             ) : tipData.length === 0 ? (
               <p className="text-sm text-gray-500">
-                No tip data available. Please import a file first.
+                There are no outside-range tips in the file imported for this period.
               </p>
             ) : (
               <TipEditTable
@@ -645,8 +672,11 @@ export default function EditPage() {
         {/* Cash Tip タブのコンテンツ */}
         {activeTab === "cashTip" && (
           <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-            {/* Edit/Save/Cancelボタン */}
-            <div className="flex justify-end gap-2 mb-4">
+            {/* Edit/Save/Cancelボタン（カード内で sticky） */}
+            <div
+              className="sticky z-[5] -mx-6 -mt-6 mb-2 flex justify-end gap-2 bg-white px-6 pt-3 pb-2"
+              style={{ top: stickyHeaderHeight }}
+            >
               {isEditingEmployeeTipStatus ? (
                 <>
                   <button
