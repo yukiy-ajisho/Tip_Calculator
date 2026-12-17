@@ -217,7 +217,7 @@ export function TipEditTable({
                 colSpan={5}
                 className="px-3 py-2 text-center text-xs text-gray-500"
               >
-                No adjusted tips to display.
+                There are no outside-range tips in the file imported for this period.
               </td>
             </tr>
           ) : (
